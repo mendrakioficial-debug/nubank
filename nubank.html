@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <title>Nubank Clone - Trend Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background-color: #FFFFFF; color: #111111; display: flex; justify-content: center; }
+        .app { width: 100%; max-width: 414px; min-height: 100vh; background-color: #FFFFFF; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.1); overflow: hidden; }
+        
+        /* ADIÇÃO PARA O LOGIN (NÃO ALTERA O SEU CSS) */
+        #login-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: #8A05BE; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-box { width: 100%; max-width: 300px; text-align: center; color: white; }
+        #senha-input { width: 100%; padding: 15px; border-radius: 10px; border: none; margin-bottom: 15px; }
+        #btn-entrar { width: 100%; padding: 15px; border-radius: 10px; border: none; background: #FFF; color: #8A05BE; font-weight: bold; cursor: pointer; }
+        #loader-div { display: none; }
+        .spinner { border: 4px solid rgba(255,255,255,0.3); border-top: 4px solid white; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- SEU CSS ORIGINAL ABAIXO --- */
+        .header { background-color: #8A05BE; color: #FFFFFF; padding: 20px; display: flex; flex-direction: column; gap: 24px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; }
+        .profile-icon { width: 48px; height: 48px; background-color: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity 0.2s; }
+        .profile-icon:active { opacity: 0.6; }
+        .header-actions { display: flex; gap: 16px; }
+        .header-actions svg { fill: none; stroke: #FFFFFF; stroke-width: 2; width: 24px; height: 24px; cursor: pointer; transition: opacity 0.2s; }
+        .header-actions svg:active { opacity: 0.6; }
+        .greeting { font-size: 18px; font-weight: 600; }
+        .account { padding: 24px 20px; border-bottom: 2px solid #F0F1F5; cursor: pointer; transition: background-color 0.2s; }
+        .account:active { background-color: #F9F9F9; }
+        .account-title { display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; color: #111111; margin-bottom: 12px; }
+        .account-title svg { width: 16px; height: 16px; stroke: #717171; stroke-width: 2; fill: none; }
+        .balance { font-size: 24px; font-weight: 700; }
+        .balance.hidden { width: 120px; height: 32px; background-color: #F0F1F5; border-radius: 4px; color: transparent; }
+        .actions { display: flex; overflow-x: auto; padding: 20px; gap: 12px; scrollbar-width: none; }
+        .actions::-webkit-scrollbar { display: none; }
+        .action-item { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 72px; cursor: pointer; }
+        .action-circle { width: 72px; height: 72px; background-color: #F0F1F5; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background-color 0.2s; }
+        .action-item:active .action-circle { background-color: #E0E0E0; }
+        .action-circle svg { width: 24px; height: 24px; stroke: #111111; stroke-width: 1.5; fill: none; }
+        .action-item span { font-size: 14px; font-weight: 600; text-align: center; }
+        .my-cards { margin: 0 20px; background-color: #F0F1F5; border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background-color 0.2s; }
+        .my-cards:active { background-color: #E0E0E0; }
+        .my-cards svg { width: 24px; height: 24px; stroke: #111111; stroke-width: 1.5; fill: none; }
+        .promo-scroll { display: flex; overflow-x: auto; padding: 24px 20px; gap: 16px; scrollbar-width: none; }
+        .promo-scroll::-webkit-scrollbar { display: none; }
+        .promo-card { min-width: 260px; background-color: #F0F1F5; border-radius: 12px; padding: 16px; font-size: 14px; line-height: 1.4; }
+        .promo-card span { color: #8A05BE; font-weight: 600; }
+        .modal-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 100; align-items: center; justify-content: center; animation: fadeIn 0.2s; }
+        .modal-content { background-color: #FFFFFF; width: 85%; padding: 24px; border-radius: 16px; display: flex; flex-direction: column; gap: 16px; }
+        .modal-content h3 { font-size: 16px; color: #8A05BE; text-align: center; margin-bottom: 8px; }
+        .modal-content input { width: 100%; padding: 14px; border: 1px solid #CCC; border-radius: 8px; font-size: 16px; font-family: inherit; }
+        .modal-content button { width: 100%; padding: 14px; background-color: #8A05BE; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .modal-content button.btn-close { background-color: #F0F1F5; color: #111111; }
+        .toast { position: absolute; bottom: -60px; left: 50%; transform: translateX(-50%); background-color: #333333; color: #FFFFFF; padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: bottom 0.3s ease-in-out; z-index: 50; }
+        .toast.show { bottom: 30px; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div id="login-overlay">
+    <div class="login-box">
+        <div id="login-form">
+            <h2 style="margin-bottom: 20px;">Bem-vindo</h2>
+            <input type="password" id="senha-input" placeholder="Senha">
+            <button id="btn-entrar" onclick="verificarSenha()">Entrar</button>
+        </div>
+        <div id="loader-div">
+            <div class="spinner"></div>
+            <p>Carregando...</p>
+        </div>
+    </div>
+</div>
+
+<div class="app">
+    <div class="header">
+        <div class="header-top">
+            <div class="profile-icon" onclick="openSecretMenu()">
+                <svg width="24" height="24" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </div>
+            <div class="header-actions">
+                <svg id="eye-icon" onclick="toggleBalance()" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <svg onclick="showToast('Dúvidas frequentes')" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <svg onclick="showToast('Caixa de mensagens')" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+            </div>
+        </div>
+        <div class="greeting">Olá, <span id="display-name">Jogador</span></div>
+    </div>
+    <div class="account" onclick="showToast('Extrato da conta')">
+        <div class="account-title">Conta <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+        <div id="display-balance" class="balance">R$ 10.000,00</div>
+    </div>
+    <div class="actions">
+        <div class="action-item" onclick="showToast('Área Pix em manutenção')">
+            <div class="action-circle"><svg viewBox="0 0 24 24" stroke="currentColor"><path d="M12 4l-4 4 4 4 4-4-4-4zM12 12l-4 4 4 4 4-4-4-4zM4 12l-4 4 4 4 4-4-4-4zM20 12l-4 4 4 4 4-4-4-4z"/></svg></div>
+            <span>Área Pix</span>
+        </div>
+        <div class="action-item" onclick="showToast('Sistema de pagamentos offline')">
+            <div class="action-circle"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" ry="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="7" y1="15" x2="7.01" y2="15"></line><line x1="11" y1="15" x2="13" y2="15"></line></svg></div>
+            <span>Pagar</span>
+        </div>
+        <div class="action-item" onclick="showToast('Função indisponível')">
+            <div class="action-circle"><svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></div>
+            <span>Transferir</span>
+        </div>
+        <div class="action-item" onclick="showToast('Geração de boletos desativada')">
+            <div class="action-circle"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg></div>
+            <span>Depositar</span>
+        </div>
+    </div>
+    <div class="my-cards" onclick="showToast('Configurações de cartão')">
+        <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+        Meus cartões
+    </div>
+    <div class="promo-scroll">
+        <div class="promo-card">Você tem <span>R$ 25.000,00</span> disponíveis para empréstimo.</div>
+        <div class="promo-card">Convide amigos para o Nubank e ganhe mimos exclusivos.</div>
+    </div>
+    <div id="toast-message" class="toast">Mensagem</div>
+    <div id="secret-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Customizar Tela</h3>
+            <input id="input-name" placeholder="Digite o Nome">
+            <input id="input-balance" placeholder="Digite o Saldo (ex: 15.000,00)">
+            <button onclick="saveData()">Aplicar Alterações</button>
+            <button class="btn-close" onclick="closeSecretMenu()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // LÓGICA DO LOGIN (ADIÇÃO)
+    function verificarSenha() {
+        if(document.getElementById('senha-input').value === '1234') {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('loader-div').style.display = 'block';
+            setTimeout(() => { document.getElementById('login-overlay').style.display = 'none'; }, 2000);
+        } else { alert('Senha incorreta!'); }
+    }
+
+    // --- SEU JS ORIGINAL INTACTO ---
+    const nameDisplay = document.getElementById('display-name');
+    const balanceDisplay = document.getElementById('display-balance');
+    const inputName = document.getElementById('input-name');
+    const inputBalance = document.getElementById('input-balance');
+    const eyeIcon = document.getElementById('eye-icon');
+    const secretModal = document.getElementById('secret-modal');
+    const toast = document.getElementById('toast-message');
+    let isHidden = false;
+    let currentBalance = localStorage.getItem('nu_balance') || '10.000,00';
+    let toastTimeout;
+
+    function loadData() {
+        const savedName = localStorage.getItem('nu_name') || 'Jogador';
+        currentBalance = localStorage.getItem('nu_balance') || '10.000,00';
+        nameDisplay.textContent = savedName;
+        inputName.value = savedName;
+        inputBalance.value = currentBalance;
+        updateBalanceView();
+    }
+    function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => { toast.classList.remove('show'); }, 2500);
+    }
+    function openSecretMenu() { secretModal.style.display = 'flex'; }
+    function closeSecretMenu() { secretModal.style.display = 'none'; }
+    function saveData() {
+        const newName = inputName.value.trim() || 'Jogador';
+        const newBalance = inputBalance.value.trim() || '10.000,00';
+        localStorage.setItem('nu_name', newName);
+        localStorage.setItem('nu_balance', newBalance);
+        closeSecretMenu();
+        loadData();
+    }
+    function toggleBalance() {
+        isHidden = !isHidden;
+        updateBalanceView();
+    }
+    function updateBalanceView() {
+        if (isHidden) {
+            balanceDisplay.classList.add('hidden');
+            balanceDisplay.textContent = '';
+            eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+        } else {
+            balanceDisplay.classList.remove('hidden');
+            balanceDisplay.textContent = 'R$ ' + currentBalance;
+            eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+        }
+    }
+    loadData();
+</script>
+
+</body>
+</html>
